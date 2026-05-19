@@ -63,12 +63,15 @@ export default function Home() {
   const { isDarkMode } = useTheme();
   const masterWalletAddress = process.env.NEXT_PUBLIC_MASTER_WALLET_ADDRESS;
 
-  const [deployForm, setDeployForm] = useState<DeployFormState>(initialDeployForm);
+  const [deployForm, setDeployForm] =
+    useState<DeployFormState>(initialDeployForm);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [isDeploying, setIsDeploying] = useState(false);
 
-  const [walletSummary, setWalletSummary] = useState<WalletSummary | null>(null);
+  const [walletSummary, setWalletSummary] = useState<WalletSummary | null>(
+    null,
+  );
   const [isLoadingWallet, setIsLoadingWallet] = useState(false);
   const [isTopUpPending, setIsTopUpPending] = useState<number | null>(null);
   const [customTopUpAmount, setCustomTopUpAmount] = useState("3");
@@ -97,10 +100,14 @@ export default function Home() {
 
   const isFormValid = useMemo(() => {
     const hasText = deployForm.knowledgeBaseText.trim().length >= 10;
-    const hasUrls = deployForm.urls.some((url) => url.trim().startsWith("http"));
+    const hasUrls = deployForm.urls.some((url) =>
+      url.trim().startsWith("http"),
+    );
     const hasFiles = deployForm.files.length > 0;
 
-    return deployForm.botToken.trim().length > 10 && (hasText || hasUrls || hasFiles);
+    return (
+      deployForm.botToken.trim().length > 10 && (hasText || hasUrls || hasFiles)
+    );
   }, [deployForm]);
 
   const fetchWalletSummary = async () => {
@@ -230,7 +237,11 @@ export default function Home() {
       const res = await fetch("/api/bots/toggle", {
         method: "POST",
         headers: createAuthHeaders("application/json"),
-        body: JSON.stringify({ botId, ownerWallet: walletAddress, isActive: !currentStatus }),
+        body: JSON.stringify({
+          botId,
+          ownerWallet: walletAddress,
+          isActive: !currentStatus,
+        }),
       });
       if (res.ok) {
         setMyBots((currentBots) =>
@@ -278,7 +289,10 @@ export default function Home() {
       formData.append("knowledgeBaseText", editForm.knowledgeBaseText.trim());
       formData.append("aiModel", editForm.aiModel);
 
-      if (editForm.systemPrompt && editForm.systemPrompt !== DEFAULT_SYSTEM_PROMPT) {
+      if (
+        editForm.systemPrompt &&
+        editForm.systemPrompt !== DEFAULT_SYSTEM_PROMPT
+      ) {
         formData.append("systemPrompt", editForm.systemPrompt);
       }
       if (editForm.welcomeMessage) {
@@ -347,10 +361,15 @@ export default function Home() {
       const res = await fetch("/api/bots/delete", {
         method: "POST",
         headers: createAuthHeaders("application/json"),
-        body: JSON.stringify({ botId: deletingBotId, ownerWallet: walletAddress }),
+        body: JSON.stringify({
+          botId: deletingBotId,
+          ownerWallet: walletAddress,
+        }),
       });
       if (res.ok) {
-        setMyBots((currentBots) => currentBots.filter((bot) => bot.id !== deletingBotId));
+        setMyBots((currentBots) =>
+          currentBots.filter((bot) => bot.id !== deletingBotId),
+        );
         setDeletingBotId(null);
         fetchWalletSummary();
       } else {
@@ -416,7 +435,9 @@ export default function Home() {
       }
 
       const pendingTransactionId = initData.transaction.id as string;
-      setWalletStatus("Transaction sent. Waiting for blockchain confirmation...");
+      setWalletStatus(
+        "Transaction sent. Waiting for blockchain confirmation...",
+      );
 
       const maxAttempts = 20;
       const delayMs = 3000;
@@ -447,26 +468,28 @@ export default function Home() {
                     ...current,
                     credits: confirmData.wallet.credits,
                     totalTopups: confirmData.wallet.totalTopups,
-                    transactions: [confirmData.transaction, ...current.transactions].slice(0, 10),
+                    transactions: [
+                      confirmData.transaction,
+                      ...current.transactions,
+                    ].slice(0, 10),
                   }
                 : current,
             );
-            setWalletStatus(
-              `✓ Wallet topped up with ${normalizedAmount} TON!`,
-            );
+            setWalletStatus(`✓ Wallet topped up with ${normalizedAmount} TON!`);
             return;
           }
 
           if (confirmData.status === "failed") {
             throw new Error(
-              confirmData.error || "Transaction failed on blockchain. Check your wallet and try again.",
+              confirmData.error ||
+                "Transaction failed on blockchain. Check your wallet and try again.",
             );
           }
 
           // Status is "pending" - continue polling
-          const timeElapsed = Math.round((attempt + 1) * delayMs / 1000);
+          const timeElapsed = Math.round(((attempt + 1) * delayMs) / 1000);
           setWalletStatus(
-            `Waiting for blockchain confirmation... (${timeElapsed}s, attempt ${attempt + 1}/${maxAttempts})`
+            `Waiting for blockchain confirmation... (${timeElapsed}s, attempt ${attempt + 1}/${maxAttempts})`,
           );
         } catch (pollError) {
           if (pollError instanceof Error) {
@@ -481,11 +504,14 @@ export default function Home() {
 
       setWalletStatus(
         "Verification timeout. Your transaction is likely successful but still confirming on-chain. " +
-        "Check your wallet and refresh in a moment. The credits will appear once confirmed."
+          "Check your wallet and refresh in a moment. The credits will appear once confirmed.",
       );
       fetchWalletSummary();
     } catch (topUpError) {
-      const errorMsg = topUpError instanceof Error ? topUpError.message : "Top-up was cancelled or failed.";
+      const errorMsg =
+        topUpError instanceof Error
+          ? topUpError.message
+          : "Top-up was cancelled or failed.";
       setWalletError(errorMsg);
       setWalletStatus("");
       console.error("[topup] Error:", errorMsg);
@@ -546,10 +572,16 @@ export default function Home() {
               setDeployForm((current) => ({ ...current, systemPrompt: value }))
             }
             onWelcomeMessageChange={(value) =>
-              setDeployForm((current) => ({ ...current, welcomeMessage: value }))
+              setDeployForm((current) => ({
+                ...current,
+                welcomeMessage: value,
+              }))
             }
             onKnowledgeBaseChange={(value) =>
-              setDeployForm((current) => ({ ...current, knowledgeBaseText: value }))
+              setDeployForm((current) => ({
+                ...current,
+                knowledgeBaseText: value,
+              }))
             }
             onToggleWebSearch={() =>
               setDeployForm((current) => ({
@@ -564,7 +596,10 @@ export default function Home() {
               setDeployForm((current) => ({ ...current, crawlMaxPages: value }))
             }
             onAddUrl={() =>
-              setDeployForm((current) => ({ ...current, urls: [...current.urls, ""] }))
+              setDeployForm((current) => ({
+                ...current,
+                urls: [...current.urls, ""],
+              }))
             }
             onUpdateUrl={(index, value) =>
               setDeployForm((current) => ({
@@ -577,7 +612,9 @@ export default function Home() {
             onRemoveUrl={(index) =>
               setDeployForm((current) => ({
                 ...current,
-                urls: current.urls.filter((_, currentIndex) => currentIndex !== index),
+                urls: current.urls.filter(
+                  (_, currentIndex) => currentIndex !== index,
+                ),
               }))
             }
             onFilesChange={(files) =>
@@ -589,7 +626,9 @@ export default function Home() {
             onRemoveFile={(index) =>
               setDeployForm((current) => ({
                 ...current,
-                files: current.files.filter((_, currentIndex) => currentIndex !== index),
+                files: current.files.filter(
+                  (_, currentIndex) => currentIndex !== index,
+                ),
               }))
             }
           />
@@ -619,10 +658,16 @@ export default function Home() {
               setEditForm((current) => ({ ...current, welcomeMessage: value }))
             }
             onEditKnowledgeBaseChange={(value) =>
-              setEditForm((current) => ({ ...current, knowledgeBaseText: value }))
+              setEditForm((current) => ({
+                ...current,
+                knowledgeBaseText: value,
+              }))
             }
             onAddEditUrl={() =>
-              setEditForm((current) => ({ ...current, urls: [...current.urls, ""] }))
+              setEditForm((current) => ({
+                ...current,
+                urls: [...current.urls, ""],
+              }))
             }
             onUpdateEditUrl={(index, value) =>
               setEditForm((current) => ({
@@ -635,7 +680,9 @@ export default function Home() {
             onRemoveEditUrl={(index) =>
               setEditForm((current) => ({
                 ...current,
-                urls: current.urls.filter((_, currentIndex) => currentIndex !== index),
+                urls: current.urls.filter(
+                  (_, currentIndex) => currentIndex !== index,
+                ),
               }))
             }
             onEditFilesChange={(files) =>
@@ -647,7 +694,9 @@ export default function Home() {
             onRemoveEditFile={(index) =>
               setEditForm((current) => ({
                 ...current,
-                files: current.files.filter((_, currentIndex) => currentIndex !== index),
+                files: current.files.filter(
+                  (_, currentIndex) => currentIndex !== index,
+                ),
               }))
             }
             onEditCrawlMaxDepthChange={(value) =>

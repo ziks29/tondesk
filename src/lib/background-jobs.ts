@@ -32,11 +32,18 @@ export async function verifyPendingTopups() {
     }
 
     // Warn about very old pending transactions (> 10 minutes)
-    const oldPending = pendingTopups.filter(tx => Date.now() - tx.createdAt.getTime() > 10 * 60 * 1000);
+    const oldPending = pendingTopups.filter(
+      (tx) => Date.now() - tx.createdAt.getTime() > 10 * 60 * 1000,
+    );
     if (oldPending.length > 0) {
       console.warn(
         `[Jobs] ⚠️  ${oldPending.length} topup(s) still pending after 10+ minutes: ` +
-        oldPending.map(tx => `${tx.id}(${Math.round((Date.now() - tx.createdAt.getTime()) / 60000)}m)`).join(', ')
+          oldPending
+            .map(
+              (tx) =>
+                `${tx.id}(${Math.round((Date.now() - tx.createdAt.getTime()) / 60000)}m)`,
+            )
+            .join(", "),
       );
     }
 
@@ -56,12 +63,16 @@ export async function verifyPendingTopups() {
       if (result.status === "fulfilled") {
         if (result.value.status === "completed") {
           verified++;
-          console.log(`[Jobs] ✓ Topup ${tx.id} completed: ${tx.amount} TON → ${tx.credits} credits`);
+          console.log(
+            `[Jobs] ✓ Topup ${tx.id} completed: ${tx.amount} TON → ${tx.credits} credits`,
+          );
         } else if (result.value.status === "pending") {
           pending++;
           const ageMs = Date.now() - tx.createdAt.getTime();
           const ageMins = Math.round(ageMs / 60000);
-          console.log(`[Jobs] ⏳ Topup ${tx.id} still pending (${ageMins}m old)`);
+          console.log(
+            `[Jobs] ⏳ Topup ${tx.id} still pending (${ageMins}m old)`,
+          );
         } else if (result.value.status === "failed") {
           failed++;
           console.warn(`[Jobs] ✗ Topup ${tx.id} failed: ${result.value.error}`);

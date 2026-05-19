@@ -1,16 +1,16 @@
-import { isRGB } from '@tma.js/sdk-react';
-import type { FC, ReactNode } from 'react';
+import { isRGB } from "@tma.js/sdk-react";
+import type { FC, ReactNode } from "react";
 
-import { RGB } from '@/components/RGB/RGB';
-import { Link } from '@/components/Link/Link';
-import { bem } from '@/css/bem';
+import { RGB } from "@/components/RGB/RGB";
+import { Link } from "@/components/Link/Link";
+import { bem } from "@/css/bem";
 
-import './DisplayData.css';
+import "./DisplayData.css";
 
-const [, e] = bem('display-data');
+const [, e] = bem("display-data");
 
 export type DisplayDataRow = { title: string } & (
-  | { type: 'link'; value?: string }
+  | { type: "link"; value?: string }
   | { value: ReactNode }
 );
 
@@ -34,18 +34,31 @@ export const DisplayData: FC<DisplayDataProps> = ({ header, rows }) => (
         if (item.value === undefined) {
           valueNode = <i className="text-slate-400">empty</i>;
         } else {
-          if ('type' in item) {
-            valueNode = item.value ? <Link href={item.value} className="text-[#0088cc] hover:underline">Open</Link> : <i className="text-slate-400">empty</i>;
-          } else if (typeof item.value === 'string') {
+          if ("type" in item) {
+            valueNode = item.value ? (
+              <Link
+                href={item.value}
+                className="text-[#0088cc] hover:underline"
+              >
+                Open
+              </Link>
+            ) : (
+              <i className="text-slate-400">empty</i>
+            );
+          } else if (typeof item.value === "string") {
             valueNode = isRGB(item.value) ? (
               <RGB color={item.value} />
             ) : (
               <span className="break-all text-slate-700">{item.value}</span>
             );
-          } else if (typeof item.value === 'boolean') {
+          } else if (typeof item.value === "boolean") {
             valueNode = (
-              <div className={`h-5 w-5 rounded border ${item.value ? 'bg-emerald-500 border-emerald-600' : 'bg-slate-200 border-slate-300'} flex items-center justify-center`}>
-                {item.value && <div className="w-2 h-2 rounded-full bg-white" />}
+              <div
+                className={`h-5 w-5 rounded border ${item.value ? "bg-emerald-500 border-emerald-600" : "bg-slate-200 border-slate-300"} flex items-center justify-center`}
+              >
+                {item.value && (
+                  <div className="w-2 h-2 rounded-full bg-white" />
+                )}
               </div>
             );
           } else {
@@ -55,7 +68,9 @@ export const DisplayData: FC<DisplayDataProps> = ({ header, rows }) => (
 
         return (
           <div key={idx} className="p-4 flex flex-col gap-1">
-            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">{item.title}</span>
+            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+              {item.title}
+            </span>
             <div className="text-sm">{valueNode}</div>
           </div>
         );

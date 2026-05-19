@@ -1,32 +1,38 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
-import { prisma } from '@/lib/prisma';
-import { requireTelegramAuth } from '@/lib/server-auth';
+import { prisma } from "@/lib/prisma";
+import { requireTelegramAuth } from "@/lib/server-auth";
 
 export async function GET(request: Request) {
   try {
     await requireTelegramAuth();
 
     const { searchParams } = new URL(request.url);
-    const botId = searchParams.get('botId');
-    const ownerWallet = searchParams.get('ownerWallet');
-    const page = Math.max(parseInt(searchParams.get('page') ?? '1'), 1);
+    const botId = searchParams.get("botId");
+    const ownerWallet = searchParams.get("ownerWallet");
+    const page = Math.max(parseInt(searchParams.get("page") ?? "1"), 1);
     const pageSize = Math.min(
-      Math.max(parseInt(searchParams.get('pageSize') ?? '20'), 1),
+      Math.max(parseInt(searchParams.get("pageSize") ?? "20"), 1),
       50,
     );
 
     if (!botId || !ownerWallet) {
-      return NextResponse.json({ error: 'Missing botId or ownerWallet' }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing botId or ownerWallet" },
+        { status: 400 },
+      );
     }
 
     const bot = await prisma.bot.findUnique({ where: { id: botId } });
     if (!bot) {
-      return NextResponse.json({ error: 'Bot not found' }, { status: 404 });
+      return NextResponse.json({ error: "Bot not found" }, { status: 404 });
     }
 
     if (bot.ownerWallet !== ownerWallet) {
-      return NextResponse.json({ error: 'Unauthorized to view this bot' }, { status: 403 });
+      return NextResponse.json(
+        { error: "Unauthorized to view this bot" },
+        { status: 403 },
+      );
     }
 
     // Efficient distinct chat count using raw SQL
@@ -37,10 +43,10 @@ export async function GET(request: Request) {
 
     // Get paginated chat groups, sorted by most recent interaction
     const chatSummaries = await prisma.interaction.groupBy({
-      by: ['chatId'],
+      by: ["chatId"],
       where: { botId },
       _max: { createdAt: true },
-      orderBy: { _max: { createdAt: 'desc' } },
+      orderBy: { _max: { createdAt: "desc" } },
       take: pageSize,
       skip: (page - 1) * pageSize,
     });
@@ -50,7 +56,7 @@ export async function GET(request: Request) {
     // Fetch interactions for this page's chats only
     const interactions = await prisma.interaction.findMany({
       where: { botId, chatId: { in: chatIds } },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: "asc" },
     });
 
     // Group by chatId
@@ -83,7 +89,10 @@ export async function GET(request: Request) {
       totalPages: Math.ceil(totalChats / pageSize),
     });
   } catch (error) {
-    console.error('Get interactions error:', error);
-    return NextResponse.json({ error: 'Failed to fetch interactions' }, { status: 500 });
+    console.error("Get interactions error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch interactions" },
+      { status: 500 },
+    );
   }
 }

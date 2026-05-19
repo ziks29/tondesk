@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { openLink } from '@tma.js/sdk-react';
-import { TonConnectButton, useTonWallet } from '@tonconnect/ui-react';
+import { openLink } from "@tma.js/sdk-react";
+import { TonConnectButton, useTonWallet } from "@tonconnect/ui-react";
 
-import { DisplayData } from '@/components/DisplayData/DisplayData';
-import { Page } from '@/components/Page';
-import { bem } from '@/css/bem';
+import { DisplayData } from "@/components/DisplayData/DisplayData";
+import { Page } from "@/components/Page";
+import { bem } from "@/css/bem";
 
-import './TONConnectPage.css';
+import "./TONConnectPage.css";
 
-const [, e] = bem('ton-connect-page');
+const [, e] = bem("ton-connect-page");
 
 export default function TONConnectPage() {
   const wallet = useTonWallet();
@@ -21,8 +21,8 @@ export default function TONConnectPage() {
           <div className="space-y-2">
             <h1 className="text-2xl font-bold text-slate-800">TON Connect</h1>
             <p className="text-sm text-slate-500 max-w-xs mx-auto">
-              To display the data related to the TON Connect, it is required
-              to connect your wallet
+              To display the data related to the TON Connect, it is required to
+              connect your wallet
             </p>
           </div>
           <TonConnectButton />
@@ -39,7 +39,7 @@ export default function TONConnectPage() {
   return (
     <Page>
       <div className="p-4 space-y-6">
-        {'imageUrl' in wallet && (
+        {"imageUrl" in wallet && (
           <div className="flex flex-col items-center gap-4 p-6 rounded-3xl border border-slate-200 bg-white/50 backdrop-blur-xl">
             <img
               src={wallet.imageUrl}
@@ -47,7 +47,9 @@ export default function TONConnectPage() {
               className="w-16 h-16 rounded-2xl shadow-lg"
             />
             <div className="text-center">
-              <h3 className="text-lg font-bold text-slate-800">{wallet.name}</h3>
+              <h3 className="text-lg font-bold text-slate-800">
+                {wallet.name}
+              </h3>
               <p className="text-xs text-slate-500">{wallet.appName}</p>
             </div>
             <div className="flex gap-2">
@@ -64,24 +66,24 @@ export default function TONConnectPage() {
         <DisplayData
           header="Account"
           rows={[
-            { title: 'Address', value: address },
-            { title: 'Chain', value: chain },
-            { title: 'Public Key', value: publicKey },
+            { title: "Address", value: address },
+            { title: "Chain", value: chain },
+            { title: "Public Key", value: publicKey },
           ]}
         />
         <DisplayData
           header="Device"
           rows={[
-            { title: 'App Name', value: appName },
-            { title: 'App Version', value: appVersion },
-            { title: 'Max Protocol Version', value: maxProtocolVersion },
-            { title: 'Platform', value: platform },
+            { title: "App Name", value: appName },
+            { title: "App Version", value: appVersion },
+            { title: "Max Protocol Version", value: maxProtocolVersion },
+            { title: "Platform", value: platform },
             {
-              title: 'Features',
+              title: "Features",
               value: features
-                .map((f) => (typeof f === 'object' ? f.name : undefined))
+                .map((f) => (typeof f === "object" ? f.name : undefined))
                 .filter((v) => v)
-                .join(', '),
+                .join(", "),
             },
           ]}
         />

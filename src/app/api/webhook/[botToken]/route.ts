@@ -123,7 +123,10 @@ async function askOpenRouter(
   } catch (err) {
     clearTimeout(timeoutId);
     if ((err as Error).name === "AbortError") {
-      return { reply: "I can only answer from the provided knowledge base.", intent: null };
+      return {
+        reply: "I can only answer from the provided knowledge base.",
+        intent: null,
+      };
     }
     throw err;
   }
@@ -188,7 +191,11 @@ export async function POST(
 
     // Rate limit: 30 messages per minute per bot+chat
     if (!checkRateLimit(`webhook:${botToken}:${chatId}`, 30, 60_000)) {
-      await sendTelegramMessage(botToken, chatId, "Too many messages. Please wait a moment.");
+      await sendTelegramMessage(
+        botToken,
+        chatId,
+        "Too many messages. Please wait a moment.",
+      );
       return NextResponse.json({ ok: true });
     }
 

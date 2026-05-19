@@ -1,18 +1,21 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
-import { prisma } from '@/lib/prisma';
-import { requireTelegramAuth } from '@/lib/server-auth';
-import { verifyPendingTopup } from '@/lib/ton-verification';
+import { prisma } from "@/lib/prisma";
+import { requireTelegramAuth } from "@/lib/server-auth";
+import { verifyPendingTopup } from "@/lib/ton-verification";
 
 export async function GET(request: Request) {
   try {
     await requireTelegramAuth();
 
     const { searchParams } = new URL(request.url);
-    const walletAddress = searchParams.get('wallet');
+    const walletAddress = searchParams.get("wallet");
 
     if (!walletAddress) {
-      return NextResponse.json({ error: 'Missing wallet address' }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing wallet address" },
+        { status: 400 },
+      );
     }
 
     const masterWalletAddress = process.env.NEXT_PUBLIC_MASTER_WALLET_ADDRESS;
@@ -20,15 +23,17 @@ export async function GET(request: Request) {
       const pendingTopups = await prisma.transaction.findMany({
         where: {
           walletAddress,
-          type: 'topup',
-          status: 'pending',
+          type: "topup",
+          status: "pending",
         },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { createdAt: "asc" },
         take: 10,
       });
 
       await Promise.allSettled(
-        pendingTopups.map((tx) => verifyPendingTopup(tx.id, masterWalletAddress)),
+        pendingTopups.map((tx) =>
+          verifyPendingTopup(tx.id, masterWalletAddress),
+        ),
       );
     }
 
@@ -38,7 +43,7 @@ export async function GET(request: Request) {
       create: { walletAddress },
       include: {
         transactions: {
-          orderBy: { createdAt: 'desc' },
+          orderBy: { createdAt: "desc" },
           take: 10,
         },
       },
@@ -64,8 +69,9 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch wallet';
-    const status = message.startsWith('Unauthorized') ? 401 : 500;
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch wallet";
+    const status = message.startsWith("Unauthorized") ? 401 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }
