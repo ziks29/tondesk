@@ -1,6 +1,6 @@
-import * as cheerio from 'cheerio';
-import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
+import * as cheerio from "cheerio";
+import mammoth from "mammoth";
+import { PDFParse } from "pdf-parse";
 
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024; // 2 MB per crawled page
 const FETCH_TIMEOUT_MS = 10_000; // 10 seconds per URL
@@ -36,12 +36,12 @@ function normalizeUrl(urlStr: string): string {
     let processedUrl = urlStr.trim();
     // Add protocol if missing
     if (!processedUrl.match(/^https?:\/\//i)) {
-      processedUrl = 'https://' + processedUrl;
+      processedUrl = "https://" + processedUrl;
     }
     const url = new URL(processedUrl);
-    url.hash = ''; // Remove fragment
+    url.hash = ""; // Remove fragment
     let href = url.href;
-    if (href.endsWith('/')) {
+    if (href.endsWith("/")) {
       href = href.slice(0, -1);
     }
     return href;
@@ -53,7 +53,7 @@ function normalizeUrl(urlStr: string): string {
 export async function extractFromUrl(
   startUrl: string,
   maxDepth: number = 2,
-  globalState?: { visited: Set<string>; pageCount: number; maxPages: number }
+  globalState?: { visited: Set<string>; pageCount: number; maxPages: number },
 ): Promise<string> {
   const state = globalState || {
     visited: new Set<string>(),
@@ -64,8 +64,11 @@ export async function extractFromUrl(
   const normalizedStartUrl = normalizeUrl(startUrl);
 
   // If we already visited or reached max pages, abort
-  if (state.visited.has(normalizedStartUrl) || state.pageCount >= state.maxPages) {
-    return '';
+  if (
+    state.visited.has(normalizedStartUrl) ||
+    state.pageCount >= state.maxPages
+  ) {
+    return "";
   }
 
   state.visited.add(normalizedStartUrl);
@@ -73,27 +76,32 @@ export async function extractFromUrl(
 
   try {
     const response = await safeFetch(normalizedStartUrl);
-    if (!response.ok) return '';
+    if (!response.ok) return "";
 
     // Cap response body to avoid loading multi-MB pages into memory
     const reader = response.body?.getReader();
-    if (!reader) return '';
+    if (!reader) return "";
     const chunks: Uint8Array[] = [];
     let totalBytes = 0;
     while (true) {
       const { done, value } = await reader.read();
       if (done || !value) break;
       totalBytes += value.length;
-      if (totalBytes > MAX_RESPONSE_BYTES) { reader.cancel(); break; }
+      if (totalBytes > MAX_RESPONSE_BYTES) {
+        reader.cancel();
+        break;
+      }
       chunks.push(value);
     }
-    const html = Buffer.concat(chunks.map(c => Buffer.from(c))).toString('utf-8');
+    const html = Buffer.concat(chunks.map((c) => Buffer.from(c))).toString(
+      "utf-8",
+    );
     const $ = cheerio.load(html);
 
     // Find links before we remove nav/header etc.
     const linksToFollow: string[] = [];
     if (maxDepth > 0 && state.pageCount < state.maxPages) {
-      let baseDomain = '';
+      let baseDomain = "";
       try {
         baseDomain = new URL(normalizedStartUrl).hostname;
       } catch (e) {
@@ -101,8 +109,8 @@ export async function extractFromUrl(
       }
 
       if (baseDomain) {
-        $('a[href]').each((_, el) => {
-          const href = $(el).attr('href');
+        $("a[href]").each((_, el) => {
+          const href = $(el).attr("href");
           if (!href) return;
 
           try {
@@ -111,7 +119,8 @@ export async function extractFromUrl(
 
             // Only follow HTTP(S) and same domain
             if (
-              (resolvedUrl.protocol === 'http:' || resolvedUrl.protocol === 'https:') &&
+              (resolvedUrl.protocol === "http:" ||
+                resolvedUrl.protocol === "https:") &&
               resolvedUrl.hostname === baseDomain
             ) {
               linksToFollow.push(resolvedUrl.href);
@@ -124,14 +133,16 @@ export async function extractFromUrl(
     }
 
     // Remove scripts, styles, and common nav/footer elements to get clean text
-    $('script, style, nav, footer, header, noscript').remove();
-    
+    $("script, style, nav, footer, header, noscript").remove();
+
     // Prioritize main content areas if they exist, otherwise use body
-    const contentArea = $('main, article, #content, .content, #main, .main').first();
-    const text = contentArea.length > 0 ? contentArea.text() : $('body').text();
+    const contentArea = $(
+      "main, article, #content, .content, #main, .main",
+    ).first();
+    const text = contentArea.length > 0 ? contentArea.text() : $("body").text();
 
     let extractedText = `\n\n--- Source: ${normalizedStartUrl} ---\n`;
-    extractedText += text.replace(/\s+/g, ' ').trim();
+    extractedText += text.replace(/\s+/g, " ").trim();
 
     // Deduplicate links to follow
     const uniqueLinks = Array.from(new Set(linksToFollow.map(normalizeUrl)));
@@ -149,29 +160,41 @@ export async function extractFromUrl(
     return extractedText;
   } catch (error) {
     console.error(`Error extracting from URL ${normalizedStartUrl}:`, error);
-    return '';
+    return "";
   }
 }
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-function detectFileType(buf: Buffer): 'pdf' | 'docx' | 'text' | 'unknown' {
+function detectFileType(buf: Buffer): "pdf" | "docx" | "text" | "unknown" {
   // PDF magic: %PDF  (25 50 44 46)
-  if (buf.length >= 4 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) {
-    return 'pdf';
+  if (
+    buf.length >= 4 &&
+    buf[0] === 0x25 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x44 &&
+    buf[3] === 0x46
+  ) {
+    return "pdf";
   }
   // ZIP/DOCX magic: PK (50 4B 03 04)
-  if (buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B && buf[2] === 0x03 && buf[3] === 0x04) {
-    return 'docx';
+  if (
+    buf.length >= 4 &&
+    buf[0] === 0x50 &&
+    buf[1] === 0x4b &&
+    buf[2] === 0x03 &&
+    buf[3] === 0x04
+  ) {
+    return "docx";
   }
   // TXT / CSV — no magic bytes; allow extension check only
-  return 'text';
+  return "text";
 }
 
 export async function extractFromFile(file: File): Promise<string> {
   if (file.size > MAX_FILE_SIZE) {
     console.error(`File ${file.name} exceeds size limit (${file.size} bytes)`);
-    return '';
+    return "";
   }
 
   try {
@@ -179,10 +202,10 @@ export async function extractFromFile(file: File): Promise<string> {
     const buffer = Buffer.from(arrayBuffer);
     const ext = file.name.toLowerCase();
 
-    if (ext.endsWith('.pdf')) {
-      if (detectFileType(buffer) !== 'pdf') {
+    if (ext.endsWith(".pdf")) {
+      if (detectFileType(buffer) !== "pdf") {
         console.error(`File ${file.name} failed PDF magic-byte check`);
-        return '';
+        return "";
       }
       const parser = new PDFParse({ data: buffer });
       const result = await parser.getText();
@@ -190,22 +213,22 @@ export async function extractFromFile(file: File): Promise<string> {
       return result.text;
     }
 
-    if (ext.endsWith('.docx')) {
-      if (detectFileType(buffer) !== 'docx') {
+    if (ext.endsWith(".docx")) {
+      if (detectFileType(buffer) !== "docx") {
         console.error(`File ${file.name} failed DOCX magic-byte check`);
-        return '';
+        return "";
       }
       const result = await mammoth.extractRawText({ buffer });
       return result.value;
     }
 
-    if (ext.endsWith('.txt') || ext.endsWith('.csv')) {
-      return buffer.toString('utf-8');
+    if (ext.endsWith(".txt") || ext.endsWith(".csv")) {
+      return buffer.toString("utf-8");
     }
 
-    return '';
+    return "";
   } catch (error) {
     console.error(`Error extracting from file ${file.name}:`, error);
-    return '';
+    return "";
   }
 }

@@ -10,11 +10,12 @@ export function Hero() {
           Powered by TON &amp; OpenRouter
         </div>
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-7xl">
-          Build autonomous AI agents.{' '}
+          Build autonomous AI agents.{" "}
           <span className="text-[#0088cc]">Trained on your knowledge.</span>
         </h1>
         <p className="mt-6 text-xl text-slate-600">
-          Deploy a support agent, QA assistant, or sales bot to Telegram in minutes — no code required.
+          Deploy a support agent, QA assistant, or sales bot to Telegram in
+          minutes — no code required.
         </p>
         <a
           href="https://t.me/tondeskbot/start"

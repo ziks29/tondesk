@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useLaunchParams } from '@tma.js/sdk-react';
+import { useLaunchParams } from "@tma.js/sdk-react";
 
-import { DisplayData } from '@/components/DisplayData/DisplayData';
-import { Page } from '@/components/Page';
+import { DisplayData } from "@/components/DisplayData/DisplayData";
+import { Page } from "@/components/Page";
 
 export default function LaunchParamsPage() {
   const lp = useLaunchParams();
@@ -13,16 +13,16 @@ export default function LaunchParamsPage() {
       <div className="p-4">
         <DisplayData
           rows={[
-            { title: 'tgWebAppPlatform', value: lp.tgWebAppPlatform },
-            { title: 'tgWebAppShowSettings', value: lp.tgWebAppShowSettings },
-            { title: 'tgWebAppVersion', value: lp.tgWebAppVersion },
-            { title: 'tgWebAppBotInline', value: lp.tgWebAppBotInline },
-            { title: 'tgWebAppStartParam', value: lp.tgWebAppStartParam },
-            { title: 'tgWebAppData', type: 'link', value: '/init-data' },
+            { title: "tgWebAppPlatform", value: lp.tgWebAppPlatform },
+            { title: "tgWebAppShowSettings", value: lp.tgWebAppShowSettings },
+            { title: "tgWebAppVersion", value: lp.tgWebAppVersion },
+            { title: "tgWebAppBotInline", value: lp.tgWebAppBotInline },
+            { title: "tgWebAppStartParam", value: lp.tgWebAppStartParam },
+            { title: "tgWebAppData", type: "link", value: "/init-data" },
             {
-              title: 'tgWebAppThemeParams',
-              type: 'link',
-              value: '/theme-params',
+              title: "tgWebAppThemeParams",
+              type: "link",
+              value: "/theme-params",
             },
           ]}
         />

@@ -1,19 +1,19 @@
 /* eslint-disable @next/next/no-img-element */
-'use client';
+"use client";
 
-import { useMemo } from 'react';
+import { useMemo } from "react";
 import {
   initData,
   type User,
   useSignal,
   useRawInitData,
-} from '@tma.js/sdk-react';
+} from "@tma.js/sdk-react";
 
 import {
   DisplayData,
   type DisplayDataRow,
-} from '@/components/DisplayData/DisplayData';
-import { Page } from '@/components/Page';
+} from "@/components/DisplayData/DisplayData";
+import { Page } from "@/components/Page";
 
 function getUserRows(user: User): DisplayDataRow[] {
   return Object.entries(user).map(([title, value]) => ({ title, value }));
@@ -28,12 +28,12 @@ export default function InitDataPage() {
       return;
     }
     return [
-      { title: 'raw', value: initDataRaw },
+      { title: "raw", value: initDataRaw },
       ...Object.entries(initDataState).reduce<DisplayDataRow[]>(
         (acc, [title, value]) => {
           if (value instanceof Date) {
             acc.push({ title, value: value.toISOString() });
-          } else if (!value || typeof value !== 'object') {
+          } else if (!value || typeof value !== "object") {
             acc.push({ title, value });
           }
           return acc;
@@ -74,7 +74,9 @@ export default function InitDataPage() {
             className="w-36 h-36"
           />
           <h1 className="text-xl font-bold">Oops</h1>
-          <p className="text-sm text-slate-500">Application was launched with missing init data</p>
+          <p className="text-sm text-slate-500">
+            Application was launched with missing init data
+          </p>
         </div>
       </Page>
     );
@@ -82,12 +84,12 @@ export default function InitDataPage() {
   return (
     <Page>
       <div className="p-4 space-y-2">
-        <DisplayData header={'Init Data'} rows={initDataRows} />
-        {userRows && <DisplayData header={'User'} rows={userRows} />}
+        <DisplayData header={"Init Data"} rows={initDataRows} />
+        {userRows && <DisplayData header={"User"} rows={userRows} />}
         {receiverRows && (
-          <DisplayData header={'Receiver'} rows={receiverRows} />
+          <DisplayData header={"Receiver"} rows={receiverRows} />
         )}
-        {chatRows && <DisplayData header={'Chat'} rows={chatRows} />}
+        {chatRows && <DisplayData header={"Chat"} rows={chatRows} />}
       </div>
     </Page>
   );

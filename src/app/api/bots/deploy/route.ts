@@ -15,7 +15,8 @@ export async function POST(request: Request) {
     const { requestHeaders } = await requireTelegramAuth();
 
     const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown";
     if (!checkRateLimit(`deploy:${ip}`, 5, 15 * 60_000)) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },

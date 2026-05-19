@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ ok: true, db: 'connected' });
+    return NextResponse.json({ ok: true, db: "connected" });
   } catch {
-    return NextResponse.json({ ok: false, db: 'error' }, { status: 503 });
+    return NextResponse.json({ ok: false, db: "error" }, { status: 503 });
   }
 }
