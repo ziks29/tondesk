@@ -1,0 +1,3 @@
+## 2026-05-21 - Added Accessibility Attributes to Custom UI Toggles
+**Learning:** Custom interactive UI components like collapsibles and switches lack implicit semantic meaning. They need explicit ARIA attributes (like `aria-expanded`, `aria-controls`, `role="switch"`, and `aria-checked`) to function properly for screen readers. Furthermore, when rendering multiple identical instances in a loop (like bot edit forms), unique `id` attributes are critical for robust `aria-controls` linkages.
+**Action:** Always ensure custom toggles are implemented with appropriate role and state attributes. When assigning HTML `id` attributes within repeatedly rendered components, append a unique identifier (like `botId`) to prevent ID duplication and broken accessibility linkages.
