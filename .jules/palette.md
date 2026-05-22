@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing ARIA Labels on Icon-only Buttons
+**Learning:** Icon-only buttons (like Trash/X icons for removing items) lacked aria-labels and tooltips. This is a common accessibility pattern in custom UI components where visual meaning relies entirely on the icon, rendering them unreadable for screen readers.
+**Action:** Always add descriptive `aria-label` and `title` attributes to icon-only `<button>` elements, and set `aria-hidden="true"` on the inner SVG icon to ensure proper accessibility and better mouse hover feedback.
