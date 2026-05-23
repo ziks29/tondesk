@@ -1,0 +1,3 @@
+## 2024-06-25 - Accessible UI Controls for Custom Toggles and Collapsible Menus
+**Learning:** For accessibility, custom toggles (switches) need role="switch" and aria-checked, rather than just acting as generic buttons. Similarly, elements like the Advanced Settings toggle button need aria-expanded to convey their state dynamically, along with an aria-controls linkage to the container's ID to ensure screen reader users are aware of the relationship, which also requires generating unique IDs for dynamically rendered list elements.
+**Action:** Always add role="switch", aria-checked, and aria-label to custom visual toggles, and dynamically link aria-expanded controls using unique IDs for collapsible sections across the app.
