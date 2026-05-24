@@ -1,0 +1,3 @@
+## 2024-05-25 - Custom Toggle Switch Accessibility
+**Learning:** Custom UI components like toggle switches built with generic elements (e.g., `<button>`) lack intrinsic semantic meaning and state communication for assistive technologies, leading to a degraded experience for screen reader users who cannot discern the element's purpose or current state.
+**Action:** When implementing custom toggle switches, always include `role="switch"`, dynamically update `aria-checked={boolean}` based on the component's state, and provide a clear `aria-label` to ensure the control is fully accessible and communicable to screen readers.
