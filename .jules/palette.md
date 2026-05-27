@@ -1,0 +1,3 @@
+## 2024-05-27 - Accessible Collapsible Sections
+**Learning:** Buttons that toggle the visibility of collapsible sections (e.g., 'Advanced Settings') should include the `aria-expanded={boolean}` attribute to dynamically indicate their state to screen readers, along with an `aria-controls='[element-id]'` attribute pointing to the ID of the collapsible container. I discovered this pattern is missing in the 'Advanced Settings' toggles within the Bot deployment and editing sections.
+**Action:** Always add `aria-expanded` and `aria-controls` attributes to buttons that control collapsible sections to ensure screen reader users are aware of the toggle state and its associated content.
