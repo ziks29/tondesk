@@ -1,0 +1,3 @@
+## 2024-06-12 - Accessible Collapsible Sections
+**Learning:** When using components like `ChevronDown` inside custom collapsible headers (e.g., "Advanced Settings"), screen readers may not detect their state unless `aria-expanded` is used on the button, and `aria-controls` points to the `id` of the collapsible region. Furthermore, decorative SVG icons within these buttons must be explicitly hidden from screen readers using `aria-hidden="true"`.
+**Action:** Always add `aria-expanded={boolean}`, `aria-controls="[id]"`, and `aria-hidden="true"` to SVG elements when building custom collapsible UI sections. In repeatedly mapped list elements, make sure to add unique identifiers to ID references.
