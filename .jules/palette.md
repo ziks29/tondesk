@@ -1,0 +1,3 @@
+## 2024-03-24 - Custom Switch Accessibility
+**Learning:** Custom UI switches (toggles) built with standard `<button>` elements lack structural semantics for screen readers if they do not explicitly announce their state.
+**Action:** Always add `role="switch"` and `aria-checked={boolean}` to custom toggle buttons, along with a descriptive `aria-label`, so screen reader users understand the component's purpose and current state.
