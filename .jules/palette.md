@@ -1,0 +1,3 @@
+## 2026-05-30 - Accessible Collapsible Sections in Mapped Components
+**Learning:** When using collapsible sections (like "Advanced Settings") inside repeatedly rendered components or lists (e.g., bot editing panels), assigning a static `id` for `aria-controls` creates duplicate IDs and breaks accessibility linkages.
+**Action:** Always append a unique identifier (like `${botId}`) to HTML `id` attributes and their referencing `aria-controls` attributes within lists to ensure proper and unique screen reader navigation.
