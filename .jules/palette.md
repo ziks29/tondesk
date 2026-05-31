@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility for Collapsible Panels and Custom Switches
+**Learning:** Collapsible sections without `aria-expanded` and custom switches lacking `role="switch"` prevent screen reader users from understanding component states. Additionally, dynamically rendering components with hardcoded IDs causes duplicate ID issues that break `aria-controls` mappings.
+**Action:** Always include `aria-expanded` and `aria-controls` on toggle buttons for collapsible panels, ensuring the target container has a matching, globally unique `id` (e.g., using item IDs in loops). Apply `role="switch"`, `aria-checked`, and `aria-label` to custom toggle buttons, and hide decorative SVG icons with `aria-hidden="true"`.
