@@ -1,0 +1,3 @@
+## 2024-06-01 - Accordion Accessibility in Lists
+**Learning:** When building collapsible accordion sections (like 'Advanced Settings') that are rendered repeatedly inside a list or editing panels, simply adding `aria-expanded` and `aria-controls` is not enough if the `id` is hardcoded. Duplicated `id`s break screen reader linkages.
+**Action:** Always append a unique identifier (like the item's `id` or index) to the `id` attribute of the collapsible container and the corresponding `aria-controls` attribute of the toggle button to ensure unique and correct accessibility linkages. Also, ensure decorative icons inside toggle buttons have `aria-hidden="true"`.
