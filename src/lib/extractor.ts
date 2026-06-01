@@ -136,13 +136,26 @@ export async function extractFromUrl(
     // Deduplicate links to follow
     const uniqueLinks = Array.from(new Set(linksToFollow.map(normalizeUrl)));
 
-    // Recursively extract from links (sequentially to strictly respect maxPages, or concurrently if we manually handle limits)
-    // We do it sequentially here to accurately respect `state.pageCount < state.maxPages`
-    for (const link of uniqueLinks) {
+    // Recursively extract from links with bounded concurrency (chunk size 4)
+    // Safe because state.pageCount is incremented synchronously before network calls
+    // ⚡ Bolt: Optimizing recursive extraction latency via bounded concurrency (O(N) -> O(N/4))
+    const EXTRACTION_CHUNK_SIZE = 4;
+    for (let i = 0; i < uniqueLinks.length; i += EXTRACTION_CHUNK_SIZE) {
       if (state.pageCount >= state.maxPages) break;
-      const childText = await extractFromUrl(link, maxDepth - 1, state);
-      if (childText) {
-        extractedText += childText;
+      const chunk = uniqueLinks.slice(i, i + EXTRACTION_CHUNK_SIZE);
+
+      const childPromises = chunk.map(async (link) => {
+        // Double check limit before initiating new deep branch
+        if (state.pageCount >= state.maxPages) return '';
+        // Note: state.pageCount is incremented *inside* extractFromUrl synchronously before await
+        return await extractFromUrl(link, maxDepth - 1, state);
+      });
+
+      const results = await Promise.all(childPromises);
+      for (const childText of results) {
+        if (childText) {
+          extractedText += childText;
+        }
       }
     }
 
