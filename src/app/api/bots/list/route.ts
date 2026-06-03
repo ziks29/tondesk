@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { NextResponse } from 'next/server';
 
 import { prisma } from '@/lib/prisma';
@@ -30,14 +31,20 @@ export async function GET(request: Request) {
 
     // Fetch unique users for all bots belonging to this owner in a single query
     const botIds = bots.map((bot) => bot.id);
-    const uniqueUsersGroups = await prisma.interaction.groupBy({
-      by: ['botId', 'chatId'],
-      where: { botId: { in: botIds } },
-    });
-
     const uniqueUserCounts: Record<string, number> = {};
-    for (const group of uniqueUsersGroups) {
-      uniqueUserCounts[group.botId] = (uniqueUserCounts[group.botId] || 0) + 1;
+
+    if (botIds.length > 0) {
+      // Use Prisma.$queryRaw to perform COUNT(DISTINCT) efficiently at the DB level,
+      // avoiding large memory footprints from fetching all rows to group them in Node.js
+      const distinctCounts = await prisma.$queryRaw<{ botId: string; count: bigint | number }[]>`
+        SELECT "botId", COUNT(DISTINCT "chatId") as count
+        FROM "Interaction"
+        WHERE "botId" IN (${Prisma.join(botIds)})
+        GROUP BY "botId"
+      `;
+      for (const row of distinctCounts) {
+        uniqueUserCounts[row.botId] = Number(row.count);
+      }
     }
 
     const enrichedBots = bots.map((bot) => ({
