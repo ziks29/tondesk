@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 import { requireTelegramAuth } from '@/lib/server-auth';
@@ -30,14 +31,22 @@ export async function GET(request: Request) {
 
     // Fetch unique users for all bots belonging to this owner in a single query
     const botIds = bots.map((bot) => bot.id);
-    const uniqueUsersGroups = await prisma.interaction.groupBy({
-      by: ['botId', 'chatId'],
-      where: { botId: { in: botIds } },
-    });
 
+    // ⚡ Bolt Performance Optimization
+    // Replaced memory-heavy prisma.interaction.groupBy with raw SQL $queryRaw using COUNT(DISTINCT)
+    // Why: groupBy returns every distinct pair, costing Node.js memory and increasing deserialization latency for large bot accounts
+    // Impact: Avoids massive data transfer to Node.js memory. Scales O(1) in app memory rather than O(N).
     const uniqueUserCounts: Record<string, number> = {};
-    for (const group of uniqueUsersGroups) {
-      uniqueUserCounts[group.botId] = (uniqueUserCounts[group.botId] || 0) + 1;
+    if (botIds.length > 0) {
+      const uniqueUsersResult = await prisma.$queryRaw<Array<{ botId: string; count: bigint }>>`
+        SELECT "botId", COUNT(DISTINCT "chatId") as count
+        FROM "Interaction"
+        WHERE "botId" IN (${Prisma.join(botIds)})
+        GROUP BY "botId"
+      `;
+      for (const group of uniqueUsersResult) {
+        uniqueUserCounts[group.botId] = Number(group.count);
+      }
     }
 
     const enrichedBots = bots.map((bot) => ({
