@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing ARIA Attributes on Collapsible Sections
+**Learning:** The "Advanced Settings" collapsible sections lacked proper screen reader compatibility. Without `aria-expanded` and `aria-controls`, users relying on assistive technologies cannot perceive the state or structure of the toggleable content. Additionally, screen readers might unnecessarily announce decorative icons like `ChevronDown` if they are not explicitly hidden.
+**Action:** When creating custom collapsible components or accordions, always include `aria-expanded={boolean}` and `aria-controls="[element-id]"` on the toggle button, ensure the corresponding container has the matching `id`, and explicitly hide decorative icons using `aria-hidden="true"`.
