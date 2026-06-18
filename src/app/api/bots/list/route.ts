@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 import { requireTelegramAuth } from '@/lib/server-auth';
@@ -28,16 +29,21 @@ export async function GET(request: Request) {
       },
     });
 
-    // Fetch unique users for all bots belonging to this owner in a single query
+    // Fetch unique users for all bots belonging to this owner in a single database aggregation
     const botIds = bots.map((bot) => bot.id);
-    const uniqueUsersGroups = await prisma.interaction.groupBy({
-      by: ['botId', 'chatId'],
-      where: { botId: { in: botIds } },
-    });
-
     const uniqueUserCounts: Record<string, number> = {};
-    for (const group of uniqueUsersGroups) {
-      uniqueUserCounts[group.botId] = (uniqueUserCounts[group.botId] || 0) + 1;
+
+    if (botIds.length > 0) {
+      // Optimize: Avoid fetching all grouped rows into Node.js memory, compute DISTINCT in DB
+      const countResults = await prisma.$queryRaw<{ botId: string; count: bigint }[]>`
+        SELECT "botId", COUNT(DISTINCT "chatId") as count
+        FROM "Interaction"
+        WHERE "botId" IN (${Prisma.join(botIds)})
+        GROUP BY "botId"
+      `;
+      for (const row of countResults) {
+        uniqueUserCounts[row.botId] = Number(row.count);
+      }
     }
 
     const enrichedBots = bots.map((bot) => ({
