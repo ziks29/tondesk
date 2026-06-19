@@ -1,3 +1,6 @@
 ## 2024-05-18 - Concurrent Content Extraction for Telegram Bot Deployment
 **Learning:** During the deployment of a new Telegram bot (`src/app/api/bots/deploy/route.ts`), extracting content from user-provided URLs and files was performed sequentially using `for...of` loops. This created a performance bottleneck where I/O wait times accumulated O(N) rather than processing concurrently.
 **Action:** When performing independent I/O operations (like fetching multiple URLs or reading multiple files) in backend API routes, always use `Promise.all()` to map them into an array of concurrent promises. This reduces latency from the sum of all operations to the latency of the slowest single operation.
+## 2024-06-19 - In-Memory Database Aggregations
+**Learning:** Using `prisma.interaction.groupBy` to fetch all distinct `botId`/`chatId` combinations into Node.js memory just to count them causes severe memory bottlenecks and slow response times when dealing with large interaction datasets.
+**Action:** When calculating distinct counts, always use `prisma.$queryRaw` with `COUNT(DISTINCT "chatId")` and group directly in the database. Ensure you use `Prisma.join()` for `IN` clauses and explicitly cast the `BigInt` result back to `Number()`.
