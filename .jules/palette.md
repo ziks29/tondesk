@@ -1,0 +1,3 @@
+## 2024-05-18 - Missing ARIA on Custom Interactive Elements
+**Learning:** Custom interactive elements like switches and collapsibles built with generic `<button>` tags often lack crucial ARIA attributes, making them opaque to screen readers. For example, a visually functioning toggle switch without `role="switch"` and `aria-checked` is just a blank button to assistive tech.
+**Action:** When building or modifying custom interactive components, always ensure appropriate ARIA roles (e.g., `role="switch"`), states (e.g., `aria-expanded`, `aria-checked`), and descriptive labels or associations (`aria-controls`, `aria-label`) are present. Hide decorative icons with `aria-hidden="true"`.
