@@ -45,7 +45,7 @@ export async function GET(request: Request) {
       skip: (page - 1) * pageSize,
     });
 
-    const chatIds = chatSummaries.map((s) => s.chatId);
+    const chatIds = chatSummaries.map((s: any) => s.chatId);
 
     // Fetch interactions for this page's chats only
     const interactions = await prisma.interaction.findMany({
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
 
     // Group by chatId
     const grouped = interactions.reduce(
-      (acc, interaction) => {
+      (acc: any, interaction: any) => {
         if (!acc[interaction.chatId]) acc[interaction.chatId] = [];
         acc[interaction.chatId].push(interaction);
         return acc;
@@ -64,7 +64,7 @@ export async function GET(request: Request) {
     );
 
     // Preserve the sort order from chatSummaries (most recent chat first)
-    const chatGroups = chatIds.map((chatId) => {
+    const chatGroups = chatIds.map((chatId: any) => {
       const items = grouped[chatId] ?? [];
       return {
         chatId,

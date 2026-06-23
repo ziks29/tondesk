@@ -28,7 +28,7 @@ export async function GET(request: Request) {
       });
 
       await Promise.allSettled(
-        pendingTopups.map((tx) => verifyPendingTopup(tx.id, masterWalletAddress)),
+        pendingTopups.map((tx: any) => verifyPendingTopup(tx.id, masterWalletAddress)),
       );
     }
 

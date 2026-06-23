@@ -32,11 +32,11 @@ export async function verifyPendingTopups() {
     }
 
     // Warn about very old pending transactions (> 10 minutes)
-    const oldPending = pendingTopups.filter(tx => Date.now() - tx.createdAt.getTime() > 10 * 60 * 1000);
+    const oldPending = pendingTopups.filter((tx: any) => Date.now() - tx.createdAt.getTime() > 10 * 60 * 1000);
     if (oldPending.length > 0) {
       console.warn(
         `[Jobs] ⚠️  ${oldPending.length} topup(s) still pending after 10+ minutes: ` +
-        oldPending.map(tx => `${tx.id}(${Math.round((Date.now() - tx.createdAt.getTime()) / 60000)}m)`).join(', ')
+        oldPending.map((tx: any) => `${tx.id}(${Math.round((Date.now() - tx.createdAt.getTime()) / 60000)}m)`).join(', ')
       );
     }
 
@@ -44,14 +44,14 @@ export async function verifyPendingTopups() {
 
     // Verify all pending topups in parallel
     const results = await Promise.allSettled(
-      pendingTopups.map((tx) => verifyPendingTopup(tx.id, masterWalletAddress)),
+      pendingTopups.map((tx: any) => verifyPendingTopup(tx.id, masterWalletAddress)),
     );
 
     let verified = 0;
     let pending = 0;
     let failed = 0;
 
-    results.forEach((result, index) => {
+    results.forEach((result: any, index: number) => {
       const tx = pendingTopups[index];
       if (result.status === "fulfilled") {
         if (result.value.status === "completed") {

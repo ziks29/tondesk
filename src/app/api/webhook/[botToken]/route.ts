@@ -224,7 +224,7 @@ export async function POST(
     history.reverse(); // oldest first
 
     // Build history messages for OpenRouter
-    const historyMessages = history.flatMap((i) => [
+    const historyMessages = history.flatMap((i: any) => [
       { role: "user" as const, content: i.userInput },
       { role: "assistant" as const, content: i.aiResponse },
     ]);
