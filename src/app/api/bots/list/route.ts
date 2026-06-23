@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     });
 
     // Fetch unique users for all bots belonging to this owner in a single query
-    const botIds = bots.map((bot) => bot.id);
+    const botIds = bots.map((bot: any) => bot.id);
     const uniqueUsersGroups = await prisma.interaction.groupBy({
       by: ['botId', 'chatId'],
       where: { botId: { in: botIds } },
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
       uniqueUserCounts[group.botId] = (uniqueUserCounts[group.botId] || 0) + 1;
     }
 
-    const enrichedBots = bots.map((bot) => ({
+    const enrichedBots = bots.map((bot: any) => ({
       ...bot,
       totalInteractions: bot._count.interactions,
       totalUniqueUsers: uniqueUserCounts[bot.id] || 0,
