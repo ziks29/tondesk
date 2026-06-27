@@ -1,0 +1,3 @@
+## 2026-06-27 - Custom Toggle and Accordion Accessibility
+**Learning:** Custom interactive elements like toggles and accordions in this app are built without headless UI libraries and consistently lack ARIA attributes. This makes them invisible or confusing to screen readers.
+**Action:** Always verify that custom buttons acting as switches include `role="switch"`, `aria-checked`, and a descriptive `aria-label`. Ensure accordion toggles use `aria-expanded`, point to content with `aria-controls`, and have an `id` on the content container. Hide decorative icons like chevrons with `aria-hidden="true"`.
