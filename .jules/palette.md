@@ -1,0 +1,3 @@
+## 2024-06-18 - Accessibility for Custom UI Toggles
+**Learning:** Custom UI toggles (collapsible panels and switch buttons) often lack necessary ARIA attributes to communicate their state to screen readers, especially when using generic `div` or `button` elements to simulate native controls.
+**Action:** Always ensure that collapsible panels include `aria-expanded` and `aria-controls` on the trigger button, and give the corresponding panel an `id`. Custom toggle switches must use `role="switch"`, `aria-checked`, and a descriptive `aria-label`. Also, hide decorative icons inside these elements with `aria-hidden="true"`.
