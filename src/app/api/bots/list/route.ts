@@ -1,28 +1,32 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
-import { prisma } from '@/lib/prisma';
-import { requireTelegramAuth } from '@/lib/server-auth';
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { requireTelegramAuth } from "@/lib/server-auth";
 
 export async function GET(request: Request) {
   try {
     await requireTelegramAuth();
 
     const { searchParams } = new URL(request.url);
-    const ownerWallet = searchParams.get('wallet');
+    const ownerWallet = searchParams.get("wallet");
 
     if (!ownerWallet) {
-      return NextResponse.json({ error: 'Missing wallet address' }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing wallet address" },
+        { status: 400 },
+      );
     }
 
     const bots = await prisma.bot.findMany({
       where: { ownerWallet: ownerWallet as string },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       include: {
         _count: {
           select: { interactions: true },
         },
         interactions: {
-          orderBy: { createdAt: 'desc' },
+          orderBy: { createdAt: "desc" },
           take: 5,
         },
       },
@@ -30,14 +34,21 @@ export async function GET(request: Request) {
 
     // Fetch unique users for all bots belonging to this owner in a single query
     const botIds = bots.map((bot) => bot.id);
-    const uniqueUsersGroups = await prisma.interaction.groupBy({
-      by: ['botId', 'chatId'],
-      where: { botId: { in: botIds } },
-    });
-
     const uniqueUserCounts: Record<string, number> = {};
-    for (const group of uniqueUsersGroups) {
-      uniqueUserCounts[group.botId] = (uniqueUserCounts[group.botId] || 0) + 1;
+
+    if (botIds.length > 0) {
+      const uniqueUsersGroups = await prisma.$queryRaw<
+        Array<{ botId: string; count: bigint | number }>
+      >`
+        SELECT "botId", COUNT(DISTINCT "chatId") as count
+        FROM "Interaction"
+        WHERE "botId" IN (${Prisma.join(botIds)})
+        GROUP BY "botId"
+      `;
+
+      for (const group of uniqueUsersGroups) {
+        uniqueUserCounts[group.botId] = Number(group.count);
+      }
     }
 
     const enrichedBots = bots.map((bot) => ({
@@ -48,7 +59,10 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ ok: true, bots: enrichedBots });
   } catch (error) {
-    console.error('List bots error:', error);
-    return NextResponse.json({ error: 'Failed to fetch bots' }, { status: 500 });
+    console.error("List bots error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch bots" },
+      { status: 500 },
+    );
   }
 }
