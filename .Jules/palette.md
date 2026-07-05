@@ -1,0 +1,3 @@
+## 2024-05-18 - Accessible Custom Toggles and Collapsibles
+**Learning:** Custom UI components like the "Advanced Settings" section and the "Web Search" toggle require explicit ARIA attributes to function correctly for screen readers, as they do not use native interactive elements like `<details>` or `<input type="checkbox">`.
+**Action:** Always add `aria-expanded` and `aria-controls` to custom collapsible buttons. Add `aria-hidden="true"` to decorative icons. Ensure custom toggles have `role="switch"`, `aria-checked`, and a descriptive `aria-label`. Ensure icon-only buttons always have `aria-label` attributes.
