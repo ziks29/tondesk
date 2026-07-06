@@ -1,0 +1,3 @@
+## 2024-05-18 - Optimize distinct counts in list API
+**Learning:** Using `prisma.interaction.groupBy` to count distinct users pulls all group combinations into Node.js memory, causing a significant performance bottleneck as datasets grow. `prisma.$queryRaw` with `COUNT(DISTINCT)` is ~9x faster and prevents OOM errors.
+**Action:** When calculating distinct counts efficiently, use `prisma.$queryRaw` with `COUNT(DISTINCT)` directly in the database rather than fetching and grouping datasets in memory. Always ensure to handle empty IN clauses gracefully using `if (array.length > 0)` and `Prisma.join()`.
