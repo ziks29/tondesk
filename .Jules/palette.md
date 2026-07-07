@@ -1,0 +1,3 @@
+## 2024-07-08 - Accessible Collapsibles and Switches
+**Learning:** Using basic HTML buttons for custom collapsible sections or toggle switches (like the "Web Search" and "Advanced Settings" areas) lacks native screen reader context. Custom implementations require explicit ARIA attributes like `aria-expanded`/`aria-controls` for collapsibles, and `role="switch"`/`aria-checked` for toggle switches to properly announce their state and functionality to assistive technologies. Decorative SVGs within these should also use `aria-hidden="true"`.
+**Action:** Always verify custom interactive UI elements against ARIA requirements, especially when re-implementing native behaviors (like switches or disclosure widgets) with styled spans/divs.
